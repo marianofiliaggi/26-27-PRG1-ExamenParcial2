@@ -4,6 +4,40 @@ public class Examen {
 
     public static void main(String[] args) {
 
+        Scanner teclado = new Scanner(System.in);
+
+        int opcion = 0;
+
+        while (opcion != 2) {
+
+            System.out.println("============================");
+            System.out.println("      JUEGO DEL CAMPESINO");
+            System.out.println("============================");
+            System.out.println("1. Jugar");
+            System.out.println("2. Salir");
+            System.out.println("Elige una opcion:");
+
+            opcion = Integer.parseInt(teclado.nextLine());
+
+            if (opcion == 1) {
+
+                jugar(teclado);
+
+            } else if (opcion == 2) {
+
+                System.out.println("Saliendo del juego...");
+
+            } else {
+
+                System.out.println("Opcion no valida.");
+            }
+        }
+
+        teclado.close();
+    }
+
+    static void jugar(Scanner teclado) {
+
         int[][] mundo = {
                 { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
                 { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
@@ -37,65 +71,98 @@ public class Examen {
         int turno = 0;
         int capturadas = 0;
 
-        Scanner teclado = new Scanner(System.in);
+        boolean jugando = true;
 
-        while (true) {
+        while (jugando) {
 
             dibujarMundo(mundo, mosaicos, filaCampesino,
                     columnaCampesino, gallinas, turno, capturadas);
 
-            System.out.println("Mover con W, A, S, D (Q para salir):");
+            System.out.println();
+            System.out.println("Mover con W, A, S, D");
+            System.out.println("Q para salir de la partida");
+            System.out.print("Movimiento: ");
+
             String entrada = teclado.nextLine().toLowerCase();
 
             if (entrada.equals("q")) {
-                break;
-            }
 
-            int nuevaFila = filaCampesino;
-            int nuevaColumna = columnaCampesino;
+                jugando = false;
 
-            if (entrada.equals("w")) {
-                nuevaFila--;
-            } else if (entrada.equals("s")) {
-                nuevaFila++;
-            } else if (entrada.equals("a")) {
-                nuevaColumna--;
-            } else if (entrada.equals("d")) {
-                nuevaColumna++;
+                System.out.println("Has salido de la partida.");
+
             } else {
-                System.out.println("Movimiento no reconocido.");
-                continue;
-            }
 
-            if (mundo[nuevaFila][nuevaColumna] != 1) {
+                int nuevaFila = filaCampesino;
+                int nuevaColumna = columnaCampesino;
 
-                filaCampesino = nuevaFila;
-                columnaCampesino = nuevaColumna;
-                turno++;
+                if (entrada.equals("w")) {
 
-                // Comprobar si hay una gallina en la nueva posición
-                for (int i = 0; i < gallinas.length; i++) {
+                    nuevaFila--;
 
-                    if (gallinas[i][0] == filaCampesino
-                            && gallinas[i][1] == columnaCampesino) {
+                } else if (entrada.equals("s")) {
 
-                        // Capturar gallina
-                        gallinas[i][0] = -1;
-                        gallinas[i][1] = -1;
+                    nuevaFila++;
 
-                        capturadas++;
+                } else if (entrada.equals("a")) {
 
-                        System.out.println("¡Has capturado una gallina!");
+                    nuevaColumna--;
+
+                } else if (entrada.equals("d")) {
+
+                    nuevaColumna++;
+
+                } else {
+
+                    System.out.println("Movimiento no reconocido.");
+                }
+
+                if (entrada.equals("w") || entrada.equals("s")
+                        || entrada.equals("a") || entrada.equals("d")) {
+
+                    if (mundo[nuevaFila][nuevaColumna] != 1) {
+
+                        filaCampesino = nuevaFila;
+                        columnaCampesino = nuevaColumna;
+
+                        turno++;
+
+                        // Comprobar si el campesino captura una gallina
+                        for (int i = 0; i < gallinas.length; i++) {
+
+                            if (gallinas[i][0] == filaCampesino
+                                    && gallinas[i][1] == columnaCampesino) {
+
+                                gallinas[i][0] = -1;
+                                gallinas[i][1] = -1;
+
+                                capturadas++;
+
+                                System.out.println("¡Gallina capturada!");
+                            }
+                        }
+
+                    } else {
+
+                        System.out.println("No puedes atravesar la valla.");
                     }
                 }
 
-            } else {
-                System.out.println("No puedes atravesar la valla.");
+                // Comprobar si se han capturado todas las gallinas
+                if (capturadas == gallinas.length) {
+
+                    dibujarMundo(mundo, mosaicos, filaCampesino,
+                            columnaCampesino, gallinas, turno, capturadas);
+
+                    System.out.println();
+                    System.out.println("¡FELICIDADES!");
+                    System.out.println("Has capturado todas las gallinas.");
+                    System.out.println("Turnos utilizados: " + turno);
+
+                    jugando = false;
+                }
             }
         }
-
-        teclado.close();
-        System.out.println("Juego terminado.");
     }
 
     static void dibujarMundo(int[][] mundo, String[] mosaicos,
@@ -126,8 +193,11 @@ public class Examen {
                     }
 
                     if (hayGallina) {
+
                         System.out.print(" G ");
+
                     } else {
+
                         System.out.print(mosaicos[mundo[fila][columna]]);
                     }
                 }
@@ -137,12 +207,13 @@ public class Examen {
         }
 
         System.out.println();
-        System.out.println("Turno: " + turno
-                + " / Gallinas capturadas: " + capturadas
-                + "/" + gallinas.length);
+        System.out.println("Turno: " + turno);
+        System.out.println("Gallinas capturadas: "
+                + capturadas + "/" + gallinas.length);
     }
 
     static void limpiarPantalla() {
+
         System.out.print("\033[H\033[2J");
         System.out.flush();
     }
