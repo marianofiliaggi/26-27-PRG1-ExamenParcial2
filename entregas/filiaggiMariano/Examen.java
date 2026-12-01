@@ -1,3 +1,4 @@
+import java.util.Scanner;
 
 public class Examen {
 
@@ -36,8 +37,65 @@ public class Examen {
         int turno = 0;
         int capturadas = 0;
 
-        dibujarMundo(mundo, mosaicos, filaCampesino,
-                columnaCampesino, gallinas, turno, capturadas);
+        Scanner teclado = new Scanner(System.in);
+
+        while (true) {
+
+            dibujarMundo(mundo, mosaicos, filaCampesino,
+                    columnaCampesino, gallinas, turno, capturadas);
+
+            System.out.println("Mover con W, A, S, D (Q para salir):");
+            String entrada = teclado.nextLine().toLowerCase();
+
+            if (entrada.equals("q")) {
+                break;
+            }
+
+            int nuevaFila = filaCampesino;
+            int nuevaColumna = columnaCampesino;
+
+            if (entrada.equals("w")) {
+                nuevaFila--;
+            } else if (entrada.equals("s")) {
+                nuevaFila++;
+            } else if (entrada.equals("a")) {
+                nuevaColumna--;
+            } else if (entrada.equals("d")) {
+                nuevaColumna++;
+            } else {
+                System.out.println("Movimiento no reconocido.");
+                continue;
+            }
+
+            if (mundo[nuevaFila][nuevaColumna] != 1) {
+
+                filaCampesino = nuevaFila;
+                columnaCampesino = nuevaColumna;
+                turno++;
+
+                // Comprobar si hay una gallina en la nueva posición
+                for (int i = 0; i < gallinas.length; i++) {
+
+                    if (gallinas[i][0] == filaCampesino
+                            && gallinas[i][1] == columnaCampesino) {
+
+                        // Capturar gallina
+                        gallinas[i][0] = -1;
+                        gallinas[i][1] = -1;
+
+                        capturadas++;
+
+                        System.out.println("¡Has capturado una gallina!");
+                    }
+                }
+
+            } else {
+                System.out.println("No puedes atravesar la valla.");
+            }
+        }
+
+        teclado.close();
+        System.out.println("Juego terminado.");
     }
 
     static void dibujarMundo(int[][] mundo, String[] mosaicos,
@@ -60,19 +118,16 @@ public class Examen {
 
                     for (int i = 0; i < gallinas.length; i++) {
 
-                        if (gallinas[i][0] == fila &&
-                                gallinas[i][1] == columna) {
+                        if (gallinas[i][0] == fila
+                                && gallinas[i][1] == columna) {
 
                             hayGallina = true;
                         }
                     }
 
                     if (hayGallina) {
-
                         System.out.print(" G ");
-
                     } else {
-
                         System.out.print(mosaicos[mundo[fila][columna]]);
                     }
                 }
@@ -82,9 +137,9 @@ public class Examen {
         }
 
         System.out.println();
-        System.out.println("Turno: " + turno +
-                " / Gallinas capturadas: " + capturadas +
-                "/" + gallinas.length);
+        System.out.println("Turno: " + turno
+                + " / Gallinas capturadas: " + capturadas
+                + "/" + gallinas.length);
     }
 
     static void limpiarPantalla() {

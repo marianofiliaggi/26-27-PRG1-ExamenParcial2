@@ -34,3 +34,21 @@ public class Examen {
         System.out.flush();
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+un campesino tiene 5 gallinas que se han escapadopor el campo. el jugador mueve al campesino con el teclado las 
+gallinas se ueven al azar. el mundo es una matriz de 14 x 22 rodeada de valla, asi que nadie puede salir de el 
+
+
+
+
